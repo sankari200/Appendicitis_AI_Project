@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Result | Appendicitis AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3a8a, #0f172a);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px 0;
+            color: #334155;
+        }
+
+        .result-container {
+            width: 95%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 0;
+        }
+
+        .result-card {
+            background: rgba(255,255,255,0.95);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 50px;
+            padding-bottom: 30px;
+            border-bottom: 3px solid #f0f0f0;
+        }
+
+        .result-header h1 {
+            color: #0f172a;
+            font-size: 32px;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .diagnosis-badge {
+            display: inline-block;
+            padding: 20px 50px;
+            border-radius: 50px;
+            font-size: 28px;
+            font-weight: bold;
+            margin: 15px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: slideIn 0.6s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .diagnosis-badge.positive {
+            background: linear-gradient(135deg, #FF6B6B 0%, #C41E3A 100%);
+            color: white;
+        }
+
+        .diagnosis-badge.suspected {
+            background: linear-gradient(135deg, #FFA500 0%, #FF8C00 100%);
+            color: white;
+        }
+
+        .diagnosis-badge.negative {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .chart-container {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        .chart-title {
+            color: #0f172a;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        #riskChart {
+            max-height: 300px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .metric-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 25px;
+            color: #334155;
+            text-align: center;
+            transition: box-shadow 0.3s ease, transform 0.2s ease;
+        }
+
+        .metric-card:hover {
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transform: translateY(-3px);
+        }
+
+        .metric-value {
+            font-size: 36px;
+            font-weight: bold;
+            margin: 10px 0;
+            color: #1e40af;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            opacity: 0.9;
+            letter-spacing: 1px;
+            color: #475569;
+        }
+
+        .details-section {
+            background: #f9f9f9;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border-left: 5px solid #0F4C75;
+        }
+
+        .section-title {
+            color: #0F4C75;
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .detail-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #0F4C75;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .detail-box h3 {
+            color: #0F4C75;
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .detail-box p {
+            margin: 0;
+            color: #334155;
+            font-size: 16px;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        .features-table-wrapper {
+            margin-top: 20px;
+        }
+
+        .features-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        .features-table th {
+            background: #f1f5f9;
+            text-align: left;
+            color: #0f172a;
+            padding: 12px 15px;
+            font-weight: 600;
+        }
+
+        .features-table td {
+            padding: 12px 15px;
+            color: #0f172a;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .features-table tr:hover {
+            background: #e2e8f0;
+        }
+
+        .risk-level {
+            display: inline-block;
+            font-weight: bold;
+            font-size: 14px;
+            margin-top: 10px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            color: white;
+        }
+
+        .risk-level.high {
+            background: #dc2626;
+        }
+
+        .risk-level.moderate {
+            background: #f59e0b;
+        }
+
+        .risk-level.low {
+            background: #16a34a;
+        }
+
+        .disclaimer {
+            background: linear-gradient(135deg, #FFF3CD 0%, #FFE6CC 100%);
+            border-left: 5px solid #FF9800;
+            padding: 25px;
+            border-radius: 12px;
+            margin: 30px 0;
+            color: #8B5A00;
+            font-size: 14px;
+            line-height: 1.8;
+            box-shadow: 0 5px 15px rgba(255, 152, 0, 0.2);
+        }
+
+        .disclaimer strong {
+            color: #C41E3A;
+            font-size: 15px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary, .btn-secondary {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0F4C75 0%, #1A6B9A 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(15, 76, 117, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(15, 76, 117, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .confidence-bar {
+            background: #e0e0e0;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 15px 0;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #45a049);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            transition: width 0.6s ease;
+        }
+
+        /* media queries remain same */
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-templates: 1fr;
+            }
+            
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .result-card {
+                padding: 25px;
+            }
+
+            .diagnosis-badge {
+                font-size: 22px;
+                padding: 15px 30px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn-primary, .btn-secondary {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="result-container">
+    <div class="result-card">
+        <div class="result-header">
+            <h1>🔍 AI Analysis Report</h1>
+            {% if result.status == 'Positive' %}
+            <div class="diagnosis-badge positive">⚠️ {{ result.diagnosis }}</div>
+            {% elif result.status == 'Suspected' %}
+            <div class="diagnosis-badge suspected">❓ {{ result.diagnosis }}</div>
+            {% else %}
+            <div class="diagnosis-badge negative">✅ {{ result.diagnosis }}</div>
+            {% endif %}
+        </div>
+
+        <!-- Main Metrics Grid -->
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-label">Disease Stage</div>
+                <div class="metric-value">{{ result.stage.split(' - ')[0] }}</div>
+                <p style="font-size: 12px; margin-top: 5px;">{{ result.stage.split(' - ')[1] if ' - ' in result.stage else '' }}</p>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Risk Score</div>
+                <div class="metric-value">{{ result.risk_score }}/3</div>
+                <div class="risk-level {% if result.risk_score >= 3 %}high{% elif result.risk_score == 2 %}moderate{% else %}low{% endif %}">
+                    {% if result.risk_score >= 3 %}High Risk{% elif result.risk_score == 2 %}Moderate Risk{% else %}Low Risk{% endif %}
+                </div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Confidence</div>
+                <div class="metric-value">{{ result.confidence.split(' ')[2] }}</div>
+                <p style="font-size: 12px; margin-top: 5px;">{{ result.confidence.split(' ')[0] }} {{ result.confidence.split(' ')[1] }}</p>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Analysis Status</div>
+                <div class="metric-value">✓</div>
+                <p style="font-size: 12px; margin-top: 5px;">{{ result.status }}</p>
+            </div>
+            {% if performance_metrics %}
+            <div class="metric-card">
+                <div class="metric-label">Accuracy</div>
+                <div class="metric-value">{{ (performance_metrics.accuracy * 100)|round(1) }}%</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Precision</div>
+                <div class="metric-value">{{ (performance_metrics.precision * 100)|round(1) }}%</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Recall</div>
+                <div class="metric-value">{{ (performance_metrics.recall * 100)|round(1) }}%</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">F1 Score</div>
+                <div class="metric-value">{{ (performance_metrics.f1 * 100)|round(1) }}%</div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Chart and Details Section -->
+        <div class="main-grid">
+            <!-- Risk Score Pie Chart -->
+            <div class="chart-container">
+                <div class="chart-title">📊 Risk Score Distribution</div>
+                <canvas id="riskChart"></canvas>
+            </div>
+
+            <!-- Confidence Visualization -->
+            <div class="chart-container">
+                <div class="chart-title">📈 Prediction Confidence Level</div>
+                <canvas id="confidenceChart"></canvas>
+            </div>
+
+            <!-- Performance Metrics Chart -->
+            {% if performance_metrics %}
+            <div class="chart-container">
+                <div class="chart-title">📊 Model Performance Metrics</div>
+                <canvas id="perfChart"></canvas>
+            </div>
+            {% endif %}
+
+            <!-- Performance Metrics Chart -->
+            {% if performance_metrics %}
+            <div class="chart-container">
+                <div class="chart-title">📊 Model Performance Metrics</div>
+                <canvas id="perfChart"></canvas>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Detailed Analysis Grid -->
+        <div class="details-section">
+            <div class="section-title">🔬 Technical Analysis</div>
+            <div class="details-grid">
+                <div class="detail-box">
+                    <h3>📉 Mean Intensity</h3>
+                    <p>{{ result.mean_intensity }}</p>
+                </div>
+                <div class="detail-box">
+                    <h3>📊 Std Deviation</h3>
+                    <p>{{ result.std_intensity }}</p>
+                </div>
+                <div class="detail-box">
+                    <h3>🔢 Edge Density</h3>
+                    <p>{{ result.edge_density }}</p>
+                </div>
+                <div class="detail-box">
+                    <h3>📈 Laplacian Response</h3>
+                    <p>{{ result.laplacian }}</p>
+                </div>
+                <div class="detail-box">
+                    <h3>📄 Analyzed File</h3>
+                    <p style="word-break: break-all; font-size: 12px;">{{ filename }}</p>
+                </div>
+                <div class="detail-box">
+                    <h3>📋 Analysis Type</h3>
+                    <p>CT Scan Image</p>
+                </div>
+            </div>
+
+            {% if result.features %}
+            <div class="features-table-wrapper">
+                <table class="features-table">
+                    <thead>
+                        <tr><th>Detected Clinical Features</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for feature in result.features %}
+                        <tr><td>{{ feature }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="disclaimer">
+            <strong>⚠️ IMPORTANT DISCLAIMER:</strong> This AI analysis is for informational and support purposes only. It does NOT replace professional medical diagnosis or treatment. Always consult with qualified healthcare professionals, radiologists, and physicians for accurate diagnosis, treatment decisions, and patient care. The AI model may have limitations, and all clinical decisions must be based on comprehensive medical evaluation and professional judgment.
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <a href="{{ url_for('dashboard') }}" class="btn-secondary">🔄 Analyze Another</a>
+            <a href="{{ url_for('dashboard') }}" class="btn-primary">← Back to Dashboard</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Risk Score Pie Chart
+    const riskCtx = document.getElementById('riskChart').getContext('2d');
+    const riskScore = {{ result.risk_score }};
+    const normalizedScore = (riskScore / 3) * 100;
+    
+    new Chart(riskCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Risk Detected', 'Risk Threshold'],
+            datasets: [{
+                data: [normalizedScore, 100 - normalizedScore],
+                backgroundColor: [
+                    {% if result.risk_score >= 3 %}
+                    '#FF6B6B',
+                    {% elif result.risk_score == 2 %}
+                    '#FFA500',
+                    {% else %}
+                    '#4CAF50',
+                    {% endif %}
+                    '#E0E0E0'
+                ],
+                borderColor: ['white', 'white'],
+                borderWidth: 3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        font: { size: 14 },
+                        padding: 15
+                    }
+                }
+            }
+        }
+    });
+
+    // Confidence Level Bar Chart
+    const confidenceCtx = document.getElementById('confidenceChart').getContext('2d');
+    const confidenceValue = {{ result.confidence_percentage }};
+    
+    new Chart(confidenceCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Confidence Level'],
+            datasets: [{
+                label: 'Prediction Confidence (%)',
+                data: [confidenceValue],
+                backgroundColor: [
+                    {% if result.confidence_percentage >= 90 %}
+                    '#4CAF50'
+                    {% elif result.confidence_percentage >= 70 %}
+                    '#FFA500'
+                    {% else %}
+                    '#FF6B6B'
+                    {% endif %}
+                ],
+                borderColor: 'white',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    display: true,
+                    labels: {
+                        font: { size: 12 }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: {
+                        callback: function(value) {
+                            return value + '%';
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    {% if performance_metrics %}
+    // Performance Metrics Bar Chart
+    const perfCtx = document.getElementById('perfChart').getContext('2d');
+    const perfData = {{ performance_metrics|tojson }};
+    new Chart(perfCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Accuracy', 'Precision', 'Recall', 'F1 Score'],
+            datasets: [{
+                label: 'Metric (%)',
+                data: [
+                    perfData.accuracy * 100,
+                    perfData.precision * 100,
+                    perfData.recall * 100,
+                    perfData.f1 * 100
+                ],
+                backgroundColor: ['#3498db', '#9b59b6', '#e67e22', '#2ecc71'],
+                borderColor: 'white',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: { callback: function(v) { return v + '%'; } }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+    {% endif %}
+</script>
+
+</body>
+</html>

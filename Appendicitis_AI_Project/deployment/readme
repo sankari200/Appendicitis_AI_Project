@@ -1,0 +1,4 @@
+venv314\Scripts\activate
+
+python deployment/app.py
+

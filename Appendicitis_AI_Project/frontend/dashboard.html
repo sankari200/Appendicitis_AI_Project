@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard | Appendicitis AI</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .dashboard {
+            width: 80%;
+            margin: auto;
+            padding-top: 40px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #0F4C75;
+        }
+
+        .upload-box {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        .upload-box input {
+            margin-top: 15px;
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 10px;
+            background: #E6F6FF;
+            color: #0F4C75;
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard">
+    <div class="header">
+        <h1>Appendicitis Detection System</h1>
+        <button class="btn" style="width:150px;" onclick="window.location.href='login.html'">
+            Logout
+        </button>
+    </div>
+
+    <div class="upload-box">
+        <h2>Upload CT Image</h2>
+        <p>Upload a contrast-enhanced CT scan for analysis.</p>
+
+        <input type="file">
+
+        <button class="btn" style="margin-top:20px;">
+            Analyze
+        </button>
+
+        <div class="result">
+            <h3>Result</h3>
+            <p><strong>Prediction:</strong> Acute Appendicitis</p>
+            <p><strong>Confidence:</strong> 93%</p>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

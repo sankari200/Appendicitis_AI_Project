@@ -1,0 +1,18 @@
+# Core ML/DL Libraries (Required)
+torch>=2.0.0
+torchvision>=0.15.0
+numpy>=1.24.0
+
+# Image Processing (Required)
+Pillow>=10.0.0
+opencv-python>=4.8.0
+
+# Medical Imaging (Optional - only if processing DICOM/NIFTI)
+# pydicom>=2.4.0
+# nibabel>=5.1.0
+
+# PDF Report Generation (Optional - fallback to text if not available)
+reportlab>=4.0.0
+
+# Utilities
+scipy>=1.10.0
